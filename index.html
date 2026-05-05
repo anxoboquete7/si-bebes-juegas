@@ -2,19 +2,103 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Si bebes no juegues</title>
+  <title>Encuesta dinámica</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="shortcut icon" href="./IMG/favicon-copa.png" type="image/x-icon">
 </head>
 <body>
-  <header>
-    <h1>Si bebes no juegues</h1>
-  </header>
-  <section class="container">
-    <button id="btn">Reto</button>
-    <p id="frase"></p>
-  </section>
-  <script src="scripts.js"></script>
+
+  <h1>Si bebes Juegas</h1>
+
+  <div class="panel">
+    <h2>reglas</h2>
+    <p>1. Se lee la pregunta en alto.</p>
+    <p>2. Todos los jugadores votan quien creen que es la respuesta,si te toca bebes.</p>
+    <p>3. El juego continúa hasta que todos estén borrachos.</p>
+  </div>
+
+  <div class="panel">
+    <h2 id="pregunta">Cargando...</h2>
+    <button onclick="siguientePregunta()">Siguiente pregunta</button>
+  </div>
+  <div class="container">
+    <h2>Lista de jugadores</h2>
+
+    <form id="form">
+      <input type="text" id="nameInput" placeholder="Escribe un nombre" style="padding:8px;width:70%" />
+      <button type="submit" style="padding:8px">Añadir</button>
+    </form>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("form");
+    const nameInput = document.getElementById("nameInput");
+    const list = document.getElementById("list");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      addItem(name);
+      nameInput.value = "";
+    });
+
+    function addItem(name) {
+      const div = document.createElement("div");
+      div.className = "item";
+
+      const title = document.createElement("span");
+      title.textContent = name;
+
+      const counter = document.createElement("span");
+      counter.textContent = 0;
+
+      const btnMinus = document.createElement("button");
+      btnMinus.textContent = "-";
+      btnMinus.onclick = () => {
+        counter.textContent = Math.max(0, parseInt(counter.textContent) - 1);
+      };
+
+      const btnPlus = document.createElement("button");
+      btnPlus.textContent = "+";
+      btnPlus.onclick = () => {
+        counter.textContent = parseInt(counter.textContent) + 1;
+      };
+
+      div.appendChild(title);
+      div.appendChild(btnMinus);
+      div.appendChild(counter);
+      div.appendChild(btnPlus);
+
+      list.appendChild(div);
+    }
+  </script>
+
+  <script>
+    let preguntas = [];
+
+    async function cargarPreguntas() {
+      const response = await fetch('preguntas.json');
+      preguntas = await response.json();
+      siguientePregunta();
+    }
+
+    function siguientePregunta() {
+      if (preguntas.length === 0) return;
+
+      const randomIndex = Math.floor(Math.random() * preguntas.length);
+      const pregunta = preguntas[randomIndex];
+
+      document.getElementById('pregunta').textContent = pregunta.pregunta;
+
+      // limpiar respuesta
+      document.querySelector('textarea').value = "";
+    }
+
+    cargarPreguntas();
+  </script>
+
 </body>
 </html>
